@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N6900 · Генератор последовательности ВАХ</title>
+<style>
+:root{font:15px/1.5 'Segoe UI',sans-serif;color:#203147;background:#edf2f7;--blue:#245add;--line:#dce4ee}*{box-sizing:border-box}body{margin:0}header{background:#12243c;color:white;padding:28px max(24px,calc((100vw - 1200px)/2))}header small{color:#8eafe0;letter-spacing:2px}h1{font-size:29px;font-weight:650;margin:6px 0}header p{margin:0;color:#bdcce0}main{max-width:1248px;margin:auto;padding:24px;display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px}h2{font-size:18px;margin:0 0 18px}h3{font-size:15px;margin:18px 0 10px}.muted,.hint{color:#627489;font-size:13px}.hint{margin:7px 0 15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:13px;font-weight:600;margin-bottom:14px}input,select,textarea{display:block;width:100%;margin-top:5px;border:1px solid #becbdd;border-radius:8px;padding:10px;font:inherit;color:#203147;background:white}input:focus,select:focus,textarea:focus{outline:2px solid #a8c1ff;border-color:var(--blue)}textarea{min-height:110px;resize:vertical;font-family:Consolas,monospace}.check{display:flex;align-items:center;gap:9px;font-weight:400}.check input{width:auto;margin:0}button{border:0;border-radius:9px;padding:12px 18px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer;background:var(--blue);color:white}button:hover{filter:brightness(.93)}button:disabled{opacity:.45;cursor:default}.secondary{background:#e8effb;color:#254778}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.metric{border:1px solid var(--line);border-radius:10px;padding:13px}.metric b{display:block;font-size:22px;font-weight:650}.metric span{font-size:12px;color:#627489}.notice{font-size:13px;background:#edf4ff;padding:12px 14px;border-radius:8px;margin:12px 0}.warning{background:#fff3dc;color:#754d00}.error{background:#ffeded;color:#a12323}#status:empty,#warning:empty{display:none}.tablewrap{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;min-width:100%;font:12px Consolas,monospace;white-space:nowrap}th,td{text-align:right;padding:10px;border-bottom:1px solid #e7edf4}th{position:sticky;top:0;background:#f0f4fa;color:#4b617c;font-weight:600}th:first-child,td:first-child{color:#8796a7}tr.low td:nth-child(2){color:#137d69}tr.high td:nth-child(2){color:#245add}details{margin-top:16px}summary{cursor:pointer;font-weight:600;font-size:14px}details p,details li{font-size:13px;color:#566b83}code{font-family:Consolas,monospace}a{color:#245add}svg{display:block;width:100%;height:160px;margin-bottom:8px}.file{margin:14px 0 0}footer{max-width:1200px;margin:0 auto 30px;padding:0 24px;color:#697c91;font-size:12px}[hidden]{display:none!important}@media(max-width:900px){main{grid-template-columns:1fr}.card{padding:18px}header{padding:24px}.metrics{gap:6px}.metric b{font-size:18px}}
+</style>
+<header><small>АКИП-1399-40-400-2000 / N6900</small><h1>Генератор последовательности ВАХ</h1><p>Задайте токовые точки → проверьте таблицу → сохраните CSV</p></header>
+<main>
+<section>
+<form id="settings" class="card" novalidate>
+<h2>01 · Токовые точки</h2>
+<label>Способ задания<select id="mode"><option value="range">Диапазон с постоянным шагом</option><option value="list">Свой список токов</option></select></label>
+<div id="rangePanel"><div class="grid"><label>Начальный ток, А<input id="start" value="0" inputmode="decimal"></label><label>Конечный ток, А<input id="end" value="49" inputmode="decimal"></label></div><label>Шаг тока, А<input id="step" value="1" inputmode="decimal"></label><p class="hint">Включая обе границы. Если шаг не попадает в конец, последняя точка добавляется отдельно. Убывающий диапазон тоже поддерживается.</p></div>
+<div id="listPanel" hidden><label>Токи, А<textarea id="currents" spellcheck="false">0; 1; 2; 5; 10; 20; 39; 40; 49</textarea></label><p class="hint">Разделяйте точки пробелом, переносом строки или «;». Десятичная часть — точка или запятая: 0,5; 1,5; 2. Порядок и повторы сохраняются.</p></div>
+<label class="check"><input type="checkbox" id="back">Добавить обратный проход к начальной точке</label>
+<h2>02 · Параметры каждой точки</h2>
+<label>Dwell Time — выдержка, с<input id="dwell" value="10" inputmode="decimal"></label>
+<p class="hint">Выдержка: от 0,0001 до 100 000 с.</p>
+<h3>CCL · ток меньше 40 А</h3>
+<div class="grid"><label>Rise Slew, А/мс<input id="rise" value="2" inputmode="decimal"></label><label>Fall Slew, А/мс<input id="fall" value="2" inputmode="decimal"></label></div>
+<p class="hint">1.332–400 А/мс</p>
+<h3>CCH · ток от 40 А</h3>
+<div class="grid"><label>Rise Slew, А/мс<input id="riseHigh" value="6.66" inputmode="decimal"></label><label>Fall Slew, А/мс<input id="fallHigh" value="6.66" inputmode="decimal"></label></div>
+<p class="hint">6.66–2000 А/мс</p>
+<div class="grid"><label><span id="minLabel">Напряжение мин., В</span><input id="vmin" value="0.5" inputmode="decimal"></label><label><span id="maxLabel">Напряжение макс., В</span><input id="vmax" value="1.2" inputmode="decimal"></label></div>
+<p class="hint">Границы проверки. Величина выбирается в дополнительных настройках.</p>
+<details><summary>Дополнительные настройки</summary>
+<label style="margin-top:12px">Inspection Content — проверяемая величина<select id="inspection"><option value="1">Напряжение, В</option><option value="2">Сила тока, А</option><option value="3">Мощность, Вт</option></select></label>
+<label>Точек в одном файле при разбиении<input id="chunk" value="50" inputmode="numeric"></label><p class="hint">Стандартный лимит последовательности — 50 шагов.</p>
+<label>Имя файла<input id="filename" value="Vax_generated" maxlength="100"></label>
+<button class="secondary" id="reset" type="button">Сбросить настройки</button>
+</details>
+</form>
+</section>
+<section>
+<div class="card">
+<h2>03 · Предпросмотр</h2>
+<div id="status" class="notice error" role="alert"></div>
+<div class="metrics"><div class="metric"><b id="count">—</b><span>точек в последовательности</span></div><div class="metric"><b id="duration">—</b><span>суммарная выдержка, с</span></div><div class="metric"><b id="peak">—</b><span>максимальный ток, А</span></div></div>
+<svg id="plot" viewBox="0 0 640 160" role="img" aria-label="Заданный ток по номеру шага"></svg>
+<p class="hint">Заданный ток по номеру шага.</p>
+<div id="warning" class="notice warning" role="status"></div>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>Setting Value</th><th>Dwell Time</th><th>Rise Slew</th><th>Fall Slew</th><th>Inspection Content</th><th>Min. Value</th><th>Max. Value</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="tableNote" class="hint"></p>
+<div class="actions"><button id="download" type="button">Сохранить CSV</button><button id="split" type="button" class="secondary" hidden>Скачать частями ZIP</button></div>
+<p id="saved" class="hint" role="status"></p>
+</div>
+<div class="card">
+<details style="margin-top:0"><summary>Справка</summary>
+<p><b>Function:</b> автоматически 1 при токе меньше 40 А, 0 начиная с 40 А.</p>
+<p><b>Пределы нагрузки:</b> 400 А, 40 В, 2000 Вт.</p>
+<p><b>Slew:</b> Rise — скорость нарастания, Fall — скорость спада.</p>
+<p><b>Inspection Content:</b> напряжение, сила тока или мощность. Для каждой величины можно задать свои границы проверки.</p>
+<p><b>Сохранение:</b> нажмите «Сохранить CSV» и загрузите файл в N6900.</p>
+<p><b>Разбиение:</b> файлы из ZIP загружаются и запускаются по очереди.</p>
+</details>
+</div>
+</section>
+</main><footer>N6900 · Локальный генератор CSV</footer>
+<script>
+'use strict';
+// CORE_START — pure generation functions, shared by preview and export.
+const HEADER='Function,Setting Value,Dwell Time,Rise Slew,Fall Slew,Inspection Content,Min. Value,Max. Value';
+const SCALE=1000000, MAX_POINTS=10000;
+const INSPECTIONS={1:{label:'Напряжение',unit:'В',max:40},2:{label:'Сила тока',unit:'А',max:400},3:{label:'Мощность',unit:'Вт',max:2000}};
+function numberValue(value,label,min=0,max=1000000000){
+ const s=String(value).trim().replace(',','.');
+ if(!/^\d+(?:\.\d{1,6})?$/.test(s)) throw Error(label+': введите неотрицательное число (до 6 знаков после запятой).');
+ const n=Number(s); if(!Number.isFinite(n)||n<min||n>max)throw Error(label+': допустимо от '+min+' до '+max+'.');return n;
+}
+function integerValue(value,label,min,max){const n=numberValue(value,label,min,max);if(!Number.isInteger(n))throw Error(label+': требуется целое число.');return n;}
+function fmt(n){return Number(n.toFixed(6)).toString();}
+function generate(raw){
+ let points=[];
+ if(raw.mode==='range'){
+  const start=Math.round(numberValue(raw.start,'Начальный ток',0,400)*SCALE),end=Math.round(numberValue(raw.end,'Конечный ток',0,400)*SCALE),step=Math.round(numberValue(raw.step,'Шаг',0.000001,400)*SCALE);
+  const count=Math.floor(Math.abs(end-start)/step)+1;if(count>MAX_POINTS)throw Error('Слишком много точек: увеличьте шаг (максимум 10 000).');
+  const direction=end>=start?1:-1;for(let i=0;i<count;i++)points.push((start+direction*i*step)/SCALE);
+  if(Math.round(points[points.length-1]*SCALE)!==end)points.push(end/SCALE);
+ }else if(raw.mode==='list'){
+  const tokens=String(raw.currents).trim().split(/[;\s]+/).filter(Boolean);if(!tokens.length)throw Error('Введите хотя бы один ток.');
+  if(tokens.length>MAX_POINTS)throw Error('Максимум 10 000 точек.');points=tokens.map((s,i)=>numberValue(s,'Точка '+(i+1),0,400));
+ }else throw Error('Неизвестный способ задания точек.');
+ if(raw.back)points=points.concat(points.slice(0,-1).reverse());
+ if(points.length>MAX_POINTS)throw Error('Максимум 10 000 точек, включая обратный проход.');
+ const dwell=numberValue(raw.dwell,'Выдержка',0.0001,100000);
+ const hasLow=points.some(i=>i<40),hasHigh=points.some(i=>i>=40);
+ const rise=hasLow?numberValue(raw.rise,'Rise Slew CCL',1.332,400):null,fall=hasLow?numberValue(raw.fall,'Fall Slew CCL',1.332,400):null;
+ const riseHigh=hasHigh?numberValue(raw.riseHigh,'Rise Slew CCH',6.66,2000):null,fallHigh=hasHigh?numberValue(raw.fallHigh,'Fall Slew CCH',6.66,2000):null;
+ const inspection=integerValue(raw.inspection,'Inspection Content',1,3),quantity=INSPECTIONS[inspection],chunk=integerValue(raw.chunk,'Точек на файл',1,MAX_POINTS);
+ const vmin=numberValue(raw.vmin,quantity.label+' мин., '+quantity.unit,0,quantity.max),vmax=numberValue(raw.vmax,quantity.label+' макс., '+quantity.unit,0,quantity.max);if(vmin>vmax)throw Error('Минимальная граница не должна быть больше максимальной.');
+ const rows=points.map(i=>[i<40?1:0,i,dwell,i<40?rise:riseHigh,i<40?fall:fallHigh,inspection,vmin,vmax]);return {rows,points,dwell,chunk,inspection,vmax};
+}
+function csv(rows){return '\uFEFF'+HEADER+'\r\n'+rows.map(row=>row.map(fmt).join(',')).join('\r\n')+'\r\n';}
+function baseName(value){const s=String(value).trim().replace(/\.csv$/i,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').slice(0,80);return !s||/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(s)?'Vax_generated':s;}
+// ZIP (stored entries): no external dependencies, each part is a UTF-8 BOM CSV.
+function zipFiles(files){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0,centralSize=0;
+ function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+ function block(size){const bytes=new Uint8Array(size);return [bytes,new DataView(bytes.buffer)];}
+ for(const file of files){
+  const name=enc.encode(file.name),data=enc.encode(file.text),crc=crc32(data);const [local,l]=block(30+name.length);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,name.length,true);local.set(name,30);
+  const [central,c]=block(46+name.length);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);central.set(name,46);
+  locals.push(local,data);centrals.push(central);offset+=local.length+data.length;centralSize+=central.length;
+ }
+ const [end,e]=block(22);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ const result=new Uint8Array(offset+centralSize+22);let p=0;for(const part of [...locals,...centrals,end]){result.set(part,p);p+=part.length;}return result;
+}
+function parts(model,name){const result=[];for(let i=0;i<model.rows.length;i+=model.chunk)result.push({name:name+'_part_'+String(result.length+1).padStart(3,'0')+'.csv',text:csv(model.rows.slice(i,i+model.chunk))});return result;}
+// CORE_END
+const $=id=>document.getElementById(id);
+const fields=['mode','start','end','step','currents','dwell','rise','fall','riseHigh','fallHigh','vmin','vmax','inspection','chunk','filename'];
+let current=null;
+let lastInspection='1';
+const limitValues={'1':{min:'0.5',max:'1.2'},'2':{min:'',max:''},'3':{min:'',max:''}};
+function syncInspection(){
+ const code=$('inspection').value,quantity=INSPECTIONS[code];
+ if(!quantity)return;
+ if(code!==lastInspection){limitValues[lastInspection]={min:$('vmin').value,max:$('vmax').value};$('vmin').value=limitValues[code].min;$('vmax').value=limitValues[code].max;lastInspection=code;}
+ $('minLabel').textContent=quantity.label+' мин., '+quantity.unit;$('maxLabel').textContent=quantity.label+' макс., '+quantity.unit;
+}
+function read(){const raw={};for(const id of fields)raw[id]=$(id).value;raw.back=$('back').checked;return raw;}
+function draw(points){
+ const w=640,h=160,left=42,right=14,top=15,bottom=28,max=Math.max(...points,1),n=points.length;
+ const x=i=>left+(n===1?0:i/(n-1))*(w-left-right),y=v=>h-bottom-v/max*(h-bottom-top);
+ let path='';for(let i=0;i<n;i++){if(i===0)path+='M'+x(i)+','+y(points[i]);else path+='H'+x(i)+'V'+y(points[i]);}
+ $('plot').innerHTML='<path d="M42,15V132H626" stroke="#d7e1ee" fill="none"/><path d="'+path+'" stroke="#245add" stroke-width="2" fill="none"/><text x="3" y="20" fill="#627489" font-size="11">'+fmt(max)+' А</text><text x="18" y="135" fill="#627489" font-size="11">0</text><text x="42" y="153" fill="#627489" font-size="11">шаг 1</text><text x="565" y="153" fill="#627489" font-size="11">шаг '+n+'</text>';
+}
+function render(){
+ syncInspection();
+ $('rangePanel').hidden=$('mode').value!=='range';$('listPanel').hidden=$('mode').value!=='list';$('saved').textContent='';
+ try{
+  current=generate(read());const m=current,total=m.rows.length,max=Math.max(...m.points);$('status').textContent='';$('download').disabled=false;$('split').disabled=false;
+  $('count').textContent=total;$('duration').textContent=fmt(total*m.dwell);$('peak').textContent=fmt(max);draw(m.points);
+  const limit=500;$('rows').innerHTML=m.rows.slice(0,limit).map(r=>'<tr class="'+(r[0]?'low':'high')+'">'+r.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+  $('tableNote').textContent=total>limit?'Показаны первые 500 из '+total+' строк. В файл попадут все строки.':'Показаны все '+total+' строк.';
+  const notes=[];if(total>m.chunk)notes.push('В задании '+total+' точек, лимит на файл — '+m.chunk+'. Скачайте ZIP из '+Math.ceil(total/m.chunk)+' частей.');
+  if(m.inspection===1&&max*m.vmax>2000)notes.push('При заданных токе и верхней границе напряжения мощность может превысить 2000 Вт.');
+  $('warning').textContent=notes.join(' ');$('split').hidden=total<=m.chunk;
+ }catch(error){current=null;$('status').textContent=error.message;$('download').disabled=true;$('split').disabled=true;$('split').hidden=true;$('rows').innerHTML='';$('plot').innerHTML='';$('warning').textContent='';$('tableNote').textContent='Исправьте настройки для предпросмотра и сохранения.';for(const id of ['count','duration','peak'])$(id).textContent='—';}
+}
+function save(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('saved').textContent='Файл передан браузеру: '+name+'. Папка сохранения зависит от настроек браузера.';}
+$('settings').addEventListener('submit',e=>e.preventDefault());$('settings').addEventListener('input',render);$('settings').addEventListener('change',render);
+$('reset').addEventListener('click',()=>{$('settings').reset();lastInspection='1';limitValues['1']={min:'0.5',max:'1.2'};limitValues['2']={min:'',max:''};limitValues['3']={min:'',max:''};render();});
+$('download').addEventListener('click',()=>{render();if(current)save(csv(current.rows),baseName($('filename').value)+'.csv','text/csv;charset=utf-8');});
+$('split').addEventListener('click',()=>{render();if(current)save(zipFiles(parts(current,baseName($('filename').value))),baseName($('filename').value)+'_parts.zip','application/zip');});
+render();
+</script>
+</html>
